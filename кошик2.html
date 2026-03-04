@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#F4F2EC"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Кошик"/>
+<title>Кошик</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════ */
+:root {
+  --bg:         #F4F2EC;
+  --bg-card:    #FFFFFF;
+  --bg-raised:  #FAFAF7;
+  --glass:      rgba(244,242,236,0.93);
+
+  --green:      #2E7D55;
+  --green-d:    #245F42;
+  --green-mid:  #BFE0CE;
+  --green-tint: #EAF4EE;
+  --green-glow: rgba(46,125,85,0.20);
+
+  --purple:     #6B5CE7;
+  --purple-d:   #5548C8;
+  --purple-mid: #C8C3F5;
+  --purple-tint:#F0EEFE;
+  --purple-glow:rgba(107,92,231,0.22);
+
+  --blue:       #3B7DD8;
+  --blue-d:     #2E66B8;
+  --blue-mid:   #B8D4F5;
+  --blue-tint:  #EBF3FE;
+  --blue-glow:  rgba(59,125,216,0.22);
+
+  --amber:      #D97B3A;
+  --amber-tint: #FBF0E6;
+  --red:        #C94040;
+  --red-tint:   rgba(201,64,64,0.08);
+
+  --t1: #161615;
+  --t2: #5C5852;
+  --t3: #A09A93;
+  --t4: #C8C2BB;
+
+  --b0: rgba(0,0,0,0.040);
+  --b1: rgba(0,0,0,0.072);
+  --b2: rgba(0,0,0,0.110);
+
+  --sh1: 0 1px 4px rgba(0,0,0,0.06);
+  --sh2: 0 2px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+  --sh3: 0 6px 24px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05);
+  --sh4: 0 14px 44px rgba(0,0,0,0.14), 0 4px 12px rgba(0,0,0,0.06);
+
+  --r8:  8px; --r12: 12px; --r16: 16px;
+  --r20: 20px; --r24: 24px; --rF: 999px;
+
+  --ease-spring: cubic-bezier(0.34,1.52,0.64,1);
+  --ease-out:    cubic-bezier(0.0, 0.0, 0.2, 1);
+  --ease-io:     cubic-bezier(0.4, 0.0, 0.2, 1);
+  --ease-decel:  cubic-bezier(0.05,0.7, 0.1, 1.0);
+
+  --fd: 'Nunito', sans-serif;
+  --fb: 'Nunito Sans', sans-serif;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { -webkit-text-size-adjust:100%; }
+body {
+  font-family:var(--fb); background:var(--bg); color:var(--t1);
+  min-height:100dvh; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+button { font-family:inherit; border:none; background:none; cursor:pointer; outline:none; color:inherit; }
+input,textarea { font-family:inherit; border:none; outline:none; background:none; }
+input::-webkit-search-cancel-button { display:none; }
+
+#app { max-width:430px; margin:0 auto; min-height:100dvh; position:relative; }
+
+/* ══════════════════════════════════════
+   HEADER
+══════════════════════════════════════ */
+.hdr {
+  position:sticky; top:0; z-index:100;
+  background:var(--glass);
+  backdrop-filter:blur(28px) saturate(1.9);
+  -webkit-backdrop-filter:blur(28px) saturate(1.9);
+  border-bottom:1px solid var(--b0);
+  padding-top:calc(var(--sat) + 12px);
+  transition:box-shadow 0.3s var(--ease-io);
+}
+.hdr.scrolled { box-shadow:var(--sh2); }
+
+.hdr-row1 { display:flex; align-items:center; justify-content:space-between; padding:0 18px 14px; }
+.brand { display:flex; align-items:center; gap:12px; }
+.logo {
+  width:40px; height:40px; background:var(--green);
+  border-radius:var(--r12); display:flex; align-items:center; justify-content:center;
+  font-size:20px; line-height:1;
+  box-shadow:0 2px 8px var(--green-glow), 0 1px 2px rgba(0,0,0,0.12);
+  flex-shrink:0; transition:transform 0.14s var(--ease-spring), box-shadow 0.14s;
+}
+.logo:active { transform:scale(0.86); }
+.brand-name { font-family:var(--fd); font-size:22px; font-weight:900; letter-spacing:-0.6px; line-height:1.1; }
+.brand-ctx  { font-size:11px; font-weight:500; color:var(--t3); margin-top:1px; }
+
+.hdr-acts { display:flex; gap:2px; }
+.iBtn {
+  width:40px; height:40px; border-radius:var(--r12);
+  display:flex; align-items:center; justify-content:center; color:var(--t2);
+  position:relative;
+  transition:background 0.12s, color 0.12s, transform 0.12s var(--ease-spring);
+}
+.iBtn:hover  { background:var(--b0); color:var(--t1); }
+.iBtn:active { transform:scale(0.84); background:var(--b1); }
+/* quick mode active indicator */
+.iBtn.mode-on { color:var(--blue); background:var(--blue-tint); }
+
+/* Search */
+.hdr-row2 { padding:0 18px 10px; }
+.srch {
+  display:flex; align-items:center; gap:8px; height:40px; padding:0 14px;
+  background:rgba(255,255,255,0.7); border-radius:var(--rF); border:1.5px solid var(--b1);
+  transition:border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.srch:focus-within { background:var(--bg-card); border-color:var(--green-mid); box-shadow:0 0 0 3.5px rgba(46,125,85,0.10); }
+.srch:focus-within .s-ico { color:var(--green); }
+.s-ico { color:var(--t3); flex-shrink:0; transition:color 0.15s; }
+.s-in  { flex:1; font-size:15px; font-weight:500; color:var(--t1); line-height:1; }
+.s-in::placeholder { color:var(--t4); font-weight:400; }
+.s-clr {
+  width:18px; height:18px; border-radius:50%; background:var(--t3); color:#fff; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transform:scale(0.5) rotate(45deg);
+  transition:opacity 0.15s, transform 0.18s var(--ease-spring);
+}
+.s-clr.vis { opacity:1; pointer-events:auto; transform:scale(1) rotate(0deg); }
+.s-clr:active { transform:scale(0.78); }
+
+/* Chips */
+.hdr-row3 {
+  overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+  scrollbar-width:none; padding-bottom:12px;
+  mask-image:linear-gradient(to right,transparent 0,black 16px,black calc(100% - 16px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0,black 16px,black calc(100% - 16px),transparent 100%);
+}
+.hdr-row3::-webkit-scrollbar { display:none; }
+.chips { display:flex; gap:6px; padding:0 18px; width:max-content; }
+.chip {
+  height:32px; padding:0 14px; border-radius:var(--rF);
+  font-family:var(--fd); font-size:13px; font-weight:700; white-space:nowrap;
+  background:rgba(255,255,255,0.65); color:var(--t2); border:1.5px solid var(--b1);
+  transition:background 0.14s, color 0.14s, border-color 0.14s, box-shadow 0.14s, transform 0.14s var(--ease-spring);
+}
+.chip:active { transform:scale(0.90); }
+.chip.on { background:var(--green); color:#fff; border-color:transparent; box-shadow:0 2px 8px var(--green-glow); }
+
+/* ══════════════════════════════════════
+   MAIN
+══════════════════════════════════════ */
+.main { padding:20px 0 60px; }
+.sec  { padding:0 18px; margin-bottom:28px; }
+
+.sec-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:13px; min-height:28px; }
+.sec-hdr.tap { cursor:pointer; user-select:none; -webkit-user-select:none; }
+.sec-hdr.tap:active { opacity:0.65; }
+.sec-label { display:flex; align-items:center; gap:9px; }
+.sec-ttl { font-family:var(--fd); font-size:16px; font-weight:800; letter-spacing:-0.25px; }
+
+.pill {
+  height:22px; padding:0 9px; border-radius:var(--rF);
+  font-family:var(--fd); font-size:11.5px; font-weight:800;
+  display:flex; align-items:center; gap:5px;
+}
+.pill-need   { background:var(--amber-tint);  color:var(--amber); }
+.pill-done   { background:var(--green-tint);  color:var(--green); }
+.pill-smart  { background:var(--purple-tint); color:var(--purple); }
+.pill-tmpl   { background:var(--blue-tint);   color:var(--blue); }
+.pill-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.pill-need  .pill-dot { background:var(--amber); }
+.pill-done  .pill-dot { background:var(--green); }
+.pill-smart .pill-dot { background:var(--purple); }
+.pill-tmpl  .pill-dot { background:var(--blue); }
+
+.sec-right { display:flex; align-items:center; gap:8px; }
+.badge {
+  font-family:var(--fd); font-size:12px; font-weight:800; color:var(--t3);
+  background:var(--b0); padding:2px 9px; border-radius:var(--rF); min-width:24px; text-align:center;
+}
+.chevron { color:var(--t3); transition:transform 0.30s var(--ease-decel); }
+.chevron.closed { transform:rotate(-90deg); }
+
+.sep { height:1px; background:var(--b0); margin:0 18px 28px; }
+
+/* ══════════════════════════════════════
+   PRODUCT GRID (catalog)
+══════════════════════════════════════ */
+.p-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.p-card {
+  background:var(--bg-card); border-radius:var(--r16); padding:12px 8px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:7px;
+  cursor:pointer; border:1.5px solid var(--b0);
+  position:relative; overflow:hidden;
+  transition:transform 0.16s var(--ease-spring), border-color 0.14s, background 0.14s, box-shadow 0.14s;
+  animation:pIn 0.36s var(--ease-decel) both;
+}
+@keyframes pIn { from{opacity:0;transform:scale(0.84) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.p-card:active { transform:scale(0.88); box-shadow:none; }
+.p-card:not(.added):hover { transform:translateY(-2px); box-shadow:var(--sh2); }
+.p-card.added { background:var(--green-tint); border-color:var(--green-mid); }
+.p-card.added::after {
+  content:''; position:absolute; top:7px; right:7px;
+  width:15px; height:15px; border-radius:50%;
+  background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") no-repeat center/9px;
+  box-shadow:0 1px 4px rgba(46,125,85,0.35); animation:badgeIn 0.28s var(--ease-spring);
+}
+@keyframes badgeIn { from{transform:scale(0)} to{transform:scale(1)} }
+.p-ico {
+  width:50px; height:50px; border-radius:var(--r12);
+  background:var(--bg); display:flex; align-items:center; justify-content:center;
+  font-size:26px; line-height:1;
+  transition:transform 0.16s var(--ease-spring), background 0.14s;
+}
+.p-card.added .p-ico { background:var(--green-mid); }
+.p-card:active .p-ico { transform:scale(0.84); }
+.p-name { font-family:var(--fb); font-size:11.5px; font-weight:700; text-align:center; line-height:1.25; }
+
+/* ══════════════════════════════════════
+   FEATURE 1 — SMART SUGGESTIONS
+══════════════════════════════════════ */
+.smart-section { padding:0 18px; margin-bottom:28px; }
+
+.smart-card {
+  background:var(--bg-card);
+  border:1.5px solid var(--purple-mid);
+  border-radius:var(--r20);
+  overflow:hidden;
+}
+
+.smart-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px 12px;
+  background:linear-gradient(135deg, var(--purple-tint) 0%, rgba(240,238,254,0) 100%);
+  border-bottom:1px solid var(--b0);
+}
+.smart-hdr-left { display:flex; align-items:center; gap:10px; }
+.smart-icon {
+  width:36px; height:36px; border-radius:var(--r12);
+  background:var(--purple); display:flex; align-items:center; justify-content:center;
+  font-size:17px; box-shadow:0 2px 8px var(--purple-glow);
+}
+.smart-title { font-family:var(--fd); font-size:14px; font-weight:800; color:var(--t1); letter-spacing:-0.2px; }
+.smart-sub   { font-size:11px; font-weight:500; color:var(--t3); margin-top:1px; }
+.smart-refresh {
+  width:32px; height:32px; border-radius:var(--r8);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--purple); background:var(--purple-tint);
+  transition:transform 0.3s var(--ease-spring), background 0.13s;
+}
+.smart-refresh:active { transform:rotate(180deg) scale(0.84); }
+
+.smart-list { padding:10px 12px 14px; display:flex; flex-direction:column; gap:6px; }
+
+.smart-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px;
+  border-radius:var(--r12);
+  background:var(--bg);
+  border:1.5px solid transparent;
+  cursor:pointer;
+  transition:background 0.13s, border-color 0.13s, transform 0.14s var(--ease-spring), box-shadow 0.13s;
+  animation:siIn 0.35s var(--ease-decel) both;
+}
+@keyframes siIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+.smart-item:hover { background:var(--purple-tint); border-color:var(--purple-mid); }
+.smart-item:active { transform:scale(0.96); box-shadow:none; }
+.smart-item.added { background:var(--green-tint); border-color:var(--green-mid); }
+
+.si-emoji { font-size:22px; width:38px; height:38px; border-radius:var(--r8); background:var(--bg-card); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.smart-item.added .si-emoji { background:var(--green-mid); }
+.si-body { flex:1; min-width:0; }
+.si-name { font-size:14px; font-weight:700; color:var(--t1); letter-spacing:-0.1px; }
+.si-meta { font-size:11.5px; color:var(--t3); margin-top:1px; }
+.si-score {
+  font-family:var(--fd); font-size:11px; font-weight:800;
+  color:var(--purple); background:var(--purple-tint);
+  padding:3px 8px; border-radius:var(--rF); white-space:nowrap;
+  flex-shrink:0;
+}
+.smart-item.added .si-score { color:var(--green); background:var(--green-tint); }
+
+.si-add-btn {
+  width:28px; height:28px; border-radius:50%; flex-shrink:0;
+  background:var(--purple); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 6px var(--purple-glow);
+  transition:transform 0.14s var(--ease-spring), background 0.13s;
+}
+.smart-item.added .si-add-btn { background:var(--green); box-shadow:0 2px 6px var(--green-glow); }
+.si-add-btn:active { transform:scale(0.82) rotate(90deg); }
+
+.smart-empty { padding:20px; text-align:center; color:var(--t3); font-size:13px; font-weight:600; }
+
+/* ══════════════════════════════════════
+   FEATURE 2 — WEEKLY TEMPLATE
+══════════════════════════════════════ */
+.tmpl-section { padding:0 18px; margin-bottom:28px; }
+
+.tmpl-card {
+  background:var(--bg-card);
+  border:1.5px solid var(--blue-mid);
+  border-radius:var(--r20);
+  overflow:hidden;
+}
+.tmpl-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px 12px;
+  background:linear-gradient(135deg, var(--blue-tint) 0%, rgba(235,243,254,0) 100%);
+  border-bottom:1px solid var(--b0);
+}
+.tmpl-hdr-left { display:flex; align-items:center; gap:10px; }
+.tmpl-icon {
+  width:36px; height:36px; border-radius:var(--r12);
+  background:var(--blue); display:flex; align-items:center; justify-content:center;
+  font-size:17px; box-shadow:0 2px 8px var(--blue-glow);
+}
+.tmpl-title { font-family:var(--fd); font-size:14px; font-weight:800; color:var(--t1); letter-spacing:-0.2px; }
+.tmpl-sub   { font-size:11px; font-weight:500; color:var(--t3); margin-top:1px; }
+
+.tmpl-actions { display:flex; gap:6px; align-items:center; }
+.tmpl-btn {
+  height:30px; padding:0 12px; border-radius:var(--rF);
+  font-family:var(--fd); font-size:12px; font-weight:700;
+  display:flex; align-items:center; gap:5px;
+  transition:background 0.13s, transform 0.13s var(--ease-spring), box-shadow 0.13s;
+}
+.tmpl-btn-save { background:var(--blue); color:#fff; box-shadow:0 2px 8px var(--blue-glow); }
+.tmpl-btn-save:hover  { background:var(--blue-d); }
+.tmpl-btn-save:active { transform:scale(0.92); }
+.tmpl-btn-load { background:var(--blue-tint); color:var(--blue); border:1.5px solid var(--blue-mid); }
+.tmpl-btn-load:hover  { background:var(--blue-mid); }
+.tmpl-btn-load:active { transform:scale(0.92); }
+
+.tmpl-body { padding:12px 14px; }
+
+.tmpl-empty { padding:20px; text-align:center; }
+.tmpl-empty-ico { font-size:32px; display:block; margin-bottom:8px; animation:bob 3s ease-in-out infinite; }
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+.tmpl-empty-txt { font-size:13px; font-weight:600; color:var(--t3); line-height:1.5; }
+
+.tmpl-items-scroll {
+  display:flex; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  scrollbar-width:none; padding-bottom:2px;
+}
+.tmpl-items-scroll::-webkit-scrollbar { display:none; }
+
+.tmpl-chip {
+  display:flex; align-items:center; gap:6px;
+  height:34px; padding:0 12px; border-radius:var(--rF);
+  background:var(--bg); border:1.5px solid var(--b1);
+  white-space:nowrap; flex-shrink:0;
+  font-size:13px; font-weight:600; color:var(--t2);
+  transition:background 0.13s, border-color 0.13s, transform 0.13s var(--ease-spring);
+  cursor:pointer;
+}
+.tmpl-chip:active { transform:scale(0.90); }
+.tmpl-chip:hover  { background:var(--blue-tint); border-color:var(--blue-mid); }
+
+.tmpl-chip-ico { font-size:16px; }
+
+.tmpl-stats {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px 0;
+}
+.tmpl-stat-txt { font-size:12px; color:var(--t3); font-weight:500; }
+.tmpl-edit-btn {
+  font-size:12px; font-weight:700; color:var(--blue);
+  display:flex; align-items:center; gap:4px;
+  padding:4px 10px; border-radius:var(--rF);
+  transition:background 0.13s, transform 0.13s var(--ease-spring);
+}
+.tmpl-edit-btn:hover  { background:var(--blue-tint); }
+.tmpl-edit-btn:active { transform:scale(0.90); }
+
+/* ══════════════════════════════════════
+   FEATURE 3 — QUICK MODE OVERLAY
+══════════════════════════════════════ */
+.quick-overlay {
+  position:fixed; inset:0; z-index:300;
+  background:var(--bg);
+  transform:translateY(100%);
+  transition:transform 0.45s var(--ease-decel);
+  display:flex; flex-direction:column;
+  max-width:430px; margin:0 auto;
+  /* will be clipped to max-width at parent */
+}
+/* wrapper to center the overlay */
+.quick-overlay-wrap {
+  position:fixed; inset:0; z-index:300;
+  display:flex; justify-content:center; pointer-events:none;
+  overflow:hidden;
+}
+.quick-overlay-wrap.open { pointer-events:auto; }
+.quick-overlay-wrap.open .quick-overlay { transform:translateY(0); }
+
+.quick-hdr {
+  background:var(--glass);
+  backdrop-filter:blur(24px) saturate(1.8);
+  -webkit-backdrop-filter:blur(24px) saturate(1.8);
+  border-bottom:1px solid var(--b1);
+  padding:calc(var(--sat) + 14px) 18px 14px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0;
+}
+.quick-hdr-left { display:flex; align-items:center; gap:12px; }
+.quick-hdr-icon {
+  width:40px; height:40px; border-radius:var(--r12);
+  background:var(--blue); display:flex; align-items:center; justify-content:center;
+  font-size:20px; box-shadow:0 2px 8px var(--blue-glow);
+}
+.quick-hdr-title { font-family:var(--fd); font-size:20px; font-weight:900; letter-spacing:-0.5px; }
+.quick-hdr-sub   { font-size:11px; color:var(--t3); font-weight:500; margin-top:1px; }
+.quick-close {
+  width:36px; height:36px; border-radius:50%; background:var(--b1);
+  display:flex; align-items:center; justify-content:center; color:var(--t2);
+  transition:background 0.13s, transform 0.13s var(--ease-spring);
+}
+.quick-close:hover  { background:var(--b2); }
+.quick-close:active { transform:scale(0.82); }
+
+.quick-body {
+  flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:20px 18px calc(var(--sab) + 80px);
+}
+
+.quick-section-ttl {
+  font-family:var(--fd); font-size:13px; font-weight:800;
+  color:var(--t3); text-transform:uppercase; letter-spacing:0.5px;
+  margin-bottom:12px; margin-top:24px;
+}
+.quick-section-ttl:first-child { margin-top:0; }
+
+/* BIG BUTTONS grid */
+.quick-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+
+.q-card {
+  background:var(--bg-card); border-radius:var(--r20);
+  padding:18px 14px 16px;
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  cursor:pointer; border:2px solid var(--b0);
+  position:relative; overflow:hidden;
+  transition:transform 0.16s var(--ease-spring), border-color 0.14s, background 0.14s, box-shadow 0.14s;
+  animation:qIn 0.38s var(--ease-decel) both;
+  min-height:110px; justify-content:center;
+}
+@keyframes qIn { from{opacity:0;transform:scale(0.88) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.q-card:hover { transform:translateY(-3px); box-shadow:var(--sh3); }
+.q-card:active { transform:scale(0.91); box-shadow:none; }
+
+.q-card.added { background:var(--green-tint); border-color:var(--green-mid); }
+.q-card.added::after {
+  content:''; position:absolute; top:10px; right:10px;
+  width:18px; height:18px; border-radius:50%;
+  background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") no-repeat center/10px;
+  box-shadow:0 1px 4px rgba(46,125,85,0.35); animation:badgeIn 0.28s var(--ease-spring);
+}
+
+.q-ico {
+  width:60px; height:60px; border-radius:var(--r16);
+  background:var(--bg); display:flex; align-items:center; justify-content:center;
+  font-size:32px; line-height:1;
+  transition:transform 0.16s var(--ease-spring), background 0.14s;
+}
+.q-card.added .q-ico { background:var(--green-mid); }
+.q-card:active .q-ico { transform:scale(0.84); }
+
+.q-name { font-family:var(--fd); font-size:13.5px; font-weight:800; text-align:center; letter-spacing:-0.1px; }
+.q-freq {
+  font-size:11px; font-weight:700; color:var(--blue);
+  background:var(--blue-tint); padding:2px 8px; border-radius:var(--rF);
+}
+.q-card.added .q-freq { color:var(--green); background:var(--green-tint); }
+
+/* Quick mode FAB */
+.quick-fab {
+  position:fixed; bottom:calc(var(--sab) + 24px); left:50%;
+  transform:translateX(-50%);
+  height:52px; padding:0 28px; border-radius:var(--rF);
+  background:var(--blue); color:#fff;
+  font-family:var(--fd); font-size:15px; font-weight:800;
+  display:flex; align-items:center; gap:8px;
+  box-shadow:0 4px 16px var(--blue-glow), 0 2px 6px rgba(0,0,0,0.12);
+  z-index:310;
+  pointer-events:none; opacity:0; transform:translateX(-50%) translateY(16px);
+  transition:opacity 0.22s var(--ease-out), transform 0.22s var(--ease-spring);
+  white-space:nowrap;
+}
+.quick-fab.show { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
+.quick-fab:active { transform:translateX(-50%) scale(0.96); }
+
+/* ══════════════════════════════════════
+   LIST ITEMS (shared)
+══════════════════════════════════════ */
+.s-list { display:flex; flex-direction:column; gap:7px; }
+.l-item {
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg-card); border-radius:var(--r16); padding:13px 14px;
+  border:1.5px solid var(--b0); position:relative; overflow:hidden;
+  animation:liIn 0.40s var(--ease-decel) both;
+  transition:opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out), background 0.18s, border-color 0.18s;
+  will-change:transform,opacity;
+}
+@keyframes liIn { from{opacity:0;transform:translateX(-14px) scale(0.975)} to{opacity:1;transform:translateX(0) scale(1)} }
+.l-item::before {
+  content:''; position:absolute; left:0; top:8px; bottom:8px;
+  width:3px; border-radius:0 3px 3px 0; background:var(--green);
+  opacity:0; transform:scaleY(0.5);
+  transition:opacity 0.2s, transform 0.22s var(--ease-spring);
+}
+.l-item:not(.done):hover::before { opacity:1; transform:scaleY(1); }
+.l-item.exit { opacity:0!important; transform:translateX(20px) scale(0.95)!important; pointer-events:none; border-color:transparent!important; }
+.l-item.done { background:var(--bg-raised); border-color:var(--b0); }
+
+.chk { flex-shrink:0; width:26px; height:26px; cursor:pointer; }
+.chk-ring {
+  width:26px; height:26px; border-radius:50%; border:2px solid var(--b2);
+  display:flex; align-items:center; justify-content:center;
+  transition:background 0.24s var(--ease-spring), border-color 0.24s var(--ease-spring), transform 0.15s var(--ease-spring);
+}
+.chk:active .chk-ring { transform:scale(0.78); }
+.chk-ring.ticked { background:var(--green); border-color:var(--green); animation:chkBnc 0.42s var(--ease-spring); }
+@keyframes chkBnc { 0%{transform:scale(1)} 35%{transform:scale(1.28)} 65%{transform:scale(0.88)} 100%{transform:scale(1)} }
+.chk-mark { opacity:0; transform:scale(0.3) rotate(-15deg); pointer-events:none; transition:opacity 0.2s var(--ease-spring), transform 0.2s var(--ease-spring); }
+.chk-ring.ticked .chk-mark { opacity:1; transform:scale(1) rotate(0deg); }
+
+.l-ico { flex-shrink:0; width:36px; height:36px; background:var(--bg); border-radius:var(--r8); display:flex; align-items:center; justify-content:center; font-size:21px; line-height:1; transition:filter 0.22s, opacity 0.22s; }
+.l-item.done .l-ico { filter:grayscale(0.6); opacity:0.6; }
+.l-body { flex:1; min-width:0; }
+.l-name { font-size:15px; font-weight:700; letter-spacing:-0.1px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:color 0.22s; }
+.l-item.done .l-name { text-decoration:line-through; color:var(--t3); }
+.l-meta { display:flex; align-items:center; gap:6px; margin-top:2px; flex-wrap:wrap; }
+.l-qty  { font-size:11.5px; font-weight:700; color:var(--green); background:var(--green-tint); padding:1px 8px; border-radius:var(--rF); white-space:nowrap; transition:color 0.22s, background 0.22s; }
+.l-item.done .l-qty { color:var(--t3); background:var(--b0); }
+.l-note { font-size:11.5px; color:var(--t3); font-style:italic; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:110px; }
+.l-del { flex-shrink:0; width:32px; height:32px; border-radius:var(--r8); display:flex; align-items:center; justify-content:center; color:var(--t3); transition:background 0.13s, color 0.13s, transform 0.13s var(--ease-spring); }
+.l-del:hover  { background:var(--red-tint); color:var(--red); }
+.l-del:active { transform:scale(0.80); }
+
+.empty { display:flex; flex-direction:column; align-items:center; padding:32px 20px; gap:9px; animation:fadeUp 0.30s var(--ease-out); }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.empty-ico { font-size:36px; animation:bob 3.4s ease-in-out infinite; }
+.empty-txt { font-size:13.5px; font-weight:600; color:var(--t3); text-align:center; line-height:1.65; }
+
+/* ══════════════════════════════════════
+   FAB
+══════════════════════════════════════ */
+.fab {
+  position:fixed; bottom:calc(var(--sab) + 26px); right:calc(50% - 199px);
+  width:56px; height:56px; border-radius:50%;
+  background:var(--green); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 16px var(--green-glow), 0 2px 5px rgba(0,0,0,0.14);
+  z-index:90;
+  transition:transform 0.15s var(--ease-spring), box-shadow 0.15s, background 0.15s;
+  animation:fabIn 0.55s var(--ease-spring) 0.25s both;
+}
+@keyframes fabIn { from{transform:scale(0) rotate(-55deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+.fab svg { transition:transform 0.22s var(--ease-spring); }
+.fab:hover { background:var(--green-d); transform:translateY(-2px) scale(1.04); box-shadow:0 7px 22px var(--green-glow); }
+.fab:active { transform:scale(0.86); }
+.fab:active svg { transform:rotate(90deg); }
+@media(max-width:430px){ .fab{ right:18px; } }
+
+/* ══════════════════════════════════════
+   BOTTOM SHEET
+══════════════════════════════════════ */
+.overlay { position:fixed; inset:0; z-index:200; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,0); pointer-events:none; transition:background 0.32s var(--ease-io); }
+.overlay.open { background:rgba(0,0,0,0.30); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); pointer-events:auto; }
+.sheet { width:100%; max-width:430px; background:var(--bg-card); border-radius:var(--r24) var(--r24) 0 0; padding-bottom:calc(var(--sab) + 24px); box-shadow:var(--sh4); transform:translateY(100%); transition:transform 0.44s var(--ease-decel); max-height:90dvh; overflow-y:auto; overscroll-behavior:contain; }
+.overlay.open .sheet { transform:translateY(0); }
+.handle { width:36px; height:4px; background:var(--b1); border-radius:var(--rF); margin:12px auto 0; }
+.sh-hdr { display:flex; align-items:center; justify-content:space-between; padding:12px 20px 18px; }
+.sh-ttl { font-family:var(--fd); font-size:20px; font-weight:900; letter-spacing:-0.4px; }
+.sh-x { width:30px; height:30px; border-radius:50%; background:var(--b0); display:flex; align-items:center; justify-content:center; color:var(--t2); transition:background 0.13s, transform 0.13s var(--ease-spring); }
+.sh-x:hover  { background:var(--b1); }
+.sh-x:active { transform:scale(0.82); }
+.sh-body { padding:0 20px; display:flex; flex-direction:column; gap:11px; }
+.sh-foot { padding:16px 20px 0; }
+
+/* Form */
+.f-row { display:flex; align-items:center; gap:10px; }
+.f-in { flex:1; height:48px; background:var(--bg); border-radius:var(--r12); padding:0 16px; font-size:15px; font-weight:600; color:var(--t1); border:1.5px solid var(--b1); transition:border-color 0.15s, box-shadow 0.15s; }
+.f-in.sm { height:44px; font-size:14px; font-weight:500; }
+.f-in::placeholder { color:var(--t4); font-weight:400; }
+.f-in:focus { border-color:var(--green-mid); box-shadow:0 0 0 3px rgba(46,125,85,0.10); }
+.f-in.err   { border-color:var(--amber)!important; }
+.emo-btn { width:48px; height:48px; flex-shrink:0; border-radius:var(--r12); background:var(--bg); border:1.5px solid var(--b1); font-size:24px; line-height:1; display:flex; align-items:center; justify-content:center; transition:background 0.13s, transform 0.13s var(--ease-spring); }
+.emo-btn:active { transform:scale(0.84); }
+.cat-lbl { font-size:11px; font-weight:700; color:var(--t3); text-transform:uppercase; letter-spacing:0.7px; margin-bottom:6px; }
+.cat-row { display:flex; flex-wrap:wrap; gap:6px; }
+.c-chip { height:30px; padding:0 12px; border-radius:var(--rF); font-size:12.5px; font-weight:700; background:var(--bg); color:var(--t2); border:1.5px solid var(--b1); transition:background 0.12s, color 0.12s, border-color 0.12s, transform 0.12s var(--ease-spring); }
+.c-chip:active { transform:scale(0.88); }
+.c-chip.on { background:var(--green); color:#fff; border-color:transparent; }
+
+/* Buttons */
+.btn-pri { width:100%; height:52px; background:var(--green); color:#fff; border-radius:var(--r16); font-family:var(--fd); font-size:16px; font-weight:800; letter-spacing:-0.2px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 3px 10px var(--green-glow); transition:background 0.14s, transform 0.14s var(--ease-spring), box-shadow 0.14s; }
+.btn-pri:hover  { background:var(--green-d); box-shadow:0 5px 16px var(--green-glow); }
+.btn-pri:active { transform:scale(0.97); box-shadow:0 1px 4px var(--green-glow); }
+.btn-blue { background:var(--blue)!important; box-shadow:0 3px 10px var(--blue-glow)!important; }
+.btn-blue:hover  { background:var(--blue-d)!important; box-shadow:0 5px 16px var(--blue-glow)!important; }
+
+/* Trip list */
+.t-list { padding:0 20px; display:flex; flex-direction:column; gap:8px; }
+.t-item { display:flex; align-items:center; justify-content:space-between; background:var(--bg); border-radius:var(--r16); padding:12px 14px; border:1.5px solid var(--b0); cursor:pointer; transition:background 0.13s, border-color 0.13s, transform 0.13s var(--ease-spring); }
+.t-item:active { transform:scale(0.97); }
+.t-item.cur { background:var(--green-tint); border-color:var(--green-mid); }
+.t-left { display:flex; align-items:center; gap:12px; }
+.t-emo { width:38px; height:38px; border-radius:var(--r12); background:var(--bg-card); border:1px solid var(--b0); font-size:20px; display:flex; align-items:center; justify-content:center; }
+.t-item.cur .t-emo { background:var(--green-mid); border-color:transparent; }
+.t-name { font-size:15px; font-weight:700; letter-spacing:-0.1px; }
+.t-meta { font-size:12px; color:var(--t3); margin-top:1px; }
+.t-chk  { color:var(--green); opacity:0; transition:opacity 0.15s; }
+.t-item.cur .t-chk { opacity:1; }
+
+/* Template edit sheet — items */
+.tmpl-edit-list { display:flex; flex-direction:column; gap:6px; }
+.te-item { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--bg); border-radius:var(--r12); border:1.5px solid var(--b0); }
+.te-ico  { font-size:20px; width:34px; height:34px; background:var(--bg-card); border-radius:var(--r8); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.te-name { flex:1; font-size:14px; font-weight:600; }
+.te-del  { width:28px; height:28px; border-radius:var(--r8); display:flex; align-items:center; justify-content:center; color:var(--t3); flex-shrink:0; transition:background 0.13s, color 0.13s, transform 0.13s var(--ease-spring); }
+.te-del:hover  { background:var(--red-tint); color:var(--red); }
+.te-del:active { transform:scale(0.80); }
+
+/* Toast */
+.toast { position:fixed; bottom:calc(var(--sab) + 88px); left:50%; transform:translateX(-50%) translateY(12px); background:rgba(22,22,21,0.92); color:#fff; height:38px; padding:0 20px; border-radius:var(--rF); font-family:var(--fd); font-size:13.5px; font-weight:700; white-space:nowrap; display:flex; align-items:center; pointer-events:none; opacity:0; z-index:500; backdrop-filter:blur(12px); box-shadow:var(--sh3); transition:opacity 0.20s var(--ease-out), transform 0.20s var(--ease-spring); }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* Ripple */
+@keyframes rip { from{transform:scale(0);opacity:0.28} to{transform:scale(4);opacity:0} }
+.rip { position:absolute; border-radius:50%; pointer-events:none; width:40px; height:40px; margin:-20px 0 0 -20px; background:rgba(46,125,85,0.22); animation:rip 0.50s var(--ease-out) forwards; }
+.rip-blue { background:rgba(59,125,216,0.22); }
+.rip-purple { background:rgba(107,92,231,0.22); }
+
+/* Done collapse */
+#doneList { max-height:4000px; overflow:hidden; transition:max-height 0.40s var(--ease-decel); }
+#doneList.shut { max-height:0!important; }
+
+/* Footer credit */
+.footer-credit {
+  text-align:center; padding:32px 18px calc(var(--sab) + 24px);
+  font-size:12px; color:var(--t4); font-weight:500; letter-spacing:0.2px;
+  line-height:1.8;
+}
+.footer-credit span { color:var(--t3); font-weight:600; }
+
+@media(max-width:360px){
+  .p-grid{gap:6px} .p-ico{width:44px;height:44px;font-size:23px} .p-name{font-size:10.5px}
+  .l-item{padding:11px 12px} .quick-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ════ HEADER ════ -->
+<header class="hdr" id="hdr">
+  <div class="hdr-row1">
+    <div class="brand">
+      <div class="logo">🛒</div>
+      <div>
+        <div class="brand-name">Кошик</div>
+        <div class="brand-ctx" id="tripCtx">Мій список</div>
+      </div>
+    </div>
+    <div class="hdr-acts">
+      <!-- Quick Mode btn -->
+      <button class="iBtn" id="btnQuick" aria-label="Швидкий похід" title="Швидкий похід">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </button>
+      <button class="iBtn" id="btnLists" aria-label="Мої списки" title="Мої списки">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+          <circle cx="3.5" cy="6"  r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="3.5" cy="12" r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="3.5" cy="18" r="1.1" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+      <button class="iBtn" id="btnClear" aria-label="Очистити куплені" title="Очистити куплені">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+          <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="hdr-row2">
+    <div class="srch">
+      <svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="s-in" id="sInput" type="search" placeholder="Пошук продуктів…" autocomplete="off" spellcheck="false"/>
+      <button class="s-clr" id="sClr" aria-label="Очистити">
+        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="hdr-row3">
+    <div class="chips" id="chips">
+      <button class="chip on" data-c="all">Все</button>
+      <button class="chip" data-c="fruits">🍎 Фрукти</button>
+      <button class="chip" data-c="vegetables">🥦 Овочі</button>
+      <button class="chip" data-c="dairy">🥛 Молочне</button>
+      <button class="chip" data-c="meat">🥩 М'ясо</button>
+      <button class="chip" data-c="bakery">🍞 Хліб</button>
+      <button class="chip" data-c="drinks">🧃 Напої</button>
+      <button class="chip" data-c="grains">🌾 Крупи</button>
+      <button class="chip" data-c="sweets">🍫 Солодке</button>
+      <button class="chip" data-c="frozen">❄️ Заморожене</button>
+      <button class="chip" data-c="home">🧴 Побут</button>
+    </div>
+  </div>
+</header>
+
+<!-- ════ MAIN ════ -->
+<main class="main">
+
+  <!-- CATALOG -->
+  <section class="sec">
+    <div class="sec-hdr">
+      <div class="sec-label"><span class="sec-ttl">Каталог</span></div>
+      <span class="badge" id="catCnt">0</span>
+    </div>
+    <div class="p-grid" id="pGrid"></div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- FEATURE 1: SMART SUGGESTIONS -->
+  <section class="smart-section" id="smartSection">
+    <div class="smart-card">
+      <div class="smart-header">
+        <div class="smart-hdr-left">
+          <div class="smart-icon">🧠</div>
+          <div>
+            <div class="smart-title">Ймовірно потрібно купити</div>
+            <div class="smart-sub" id="smartSubtitle">На основі ваших покупок</div>
+          </div>
+        </div>
+        <button class="smart-refresh" id="smartRefresh" aria-label="Оновити">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        </button>
+      </div>
+      <div class="smart-list" id="smartList">
+        <div class="smart-empty">Поки що немає даних.<br>Почніть купувати!</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- FEATURE 2: WEEKLY TEMPLATE -->
+  <section class="tmpl-section" id="tmplSection">
+    <div class="tmpl-card">
+      <div class="tmpl-header">
+        <div class="tmpl-hdr-left">
+          <div class="tmpl-icon">📋</div>
+          <div>
+            <div class="tmpl-title">Мій тижневий список</div>
+            <div class="tmpl-sub" id="tmplSub">Збережіть шаблон покупок</div>
+          </div>
+        </div>
+        <div class="tmpl-actions">
+          <button class="tmpl-btn tmpl-btn-save" id="btnSaveTmpl" title="Зберегти поточний список як шаблон">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Зберегти
+          </button>
+          <button class="tmpl-btn tmpl-btn-load" id="btnLoadTmpl" title="Завантажити шаблон у список">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+            Завантажити
+          </button>
+        </div>
+      </div>
+      <div class="tmpl-body" id="tmplBody">
+        <div class="tmpl-empty">
+          <span class="tmpl-empty-ico">📝</span>
+          <div class="tmpl-empty-txt">Натисніть «Зберегти» щоб зберегти<br>поточний список як тижневий шаблон</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- NEED TO BUY -->
+  <section class="sec">
+    <div class="sec-hdr">
+      <div class="sec-label">
+        <div class="pill pill-need"><span class="pill-dot"></span>Потрібно купити</div>
+      </div>
+      <span class="badge" id="needCnt">0</span>
+    </div>
+    <div class="s-list" id="needList">
+      <div class="empty" id="needEmpty">
+        <div class="empty-ico">🛍️</div>
+        <div class="empty-txt">Натисніть на продукт<br>щоб додати до списку</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section class="sec">
+    <div class="sec-hdr tap" id="doneHdr">
+      <div class="sec-label">
+        <div class="pill pill-done"><span class="pill-dot"></span>Куплено</div>
+      </div>
+      <div class="sec-right">
+        <span class="badge" id="doneCnt">0</span>
+        <svg class="chevron" id="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div id="doneList">
+      <div class="s-list" id="doneItems">
+        <div class="empty" id="doneEmpty">
+          <div class="empty-ico">✅</div>
+          <div class="empty-txt">Тут з'являться куплені товари</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="footer-credit">
+    <span>created by Serhii Pelykh © 2026</span>
+  </div>
+
+</main>
+
+<!-- FAB -->
+<button class="fab" id="fab" aria-label="Додати продукт">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+</button>
+
+<!-- ════ QUICK MODE OVERLAY ════ -->
+<div class="quick-overlay-wrap" id="quickWrap">
+  <div class="quick-overlay" id="quickOverlay">
+    <div class="quick-hdr">
+      <div class="quick-hdr-left">
+        <div class="quick-hdr-icon">⚡</div>
+        <div>
+          <div class="quick-hdr-title">Швидкий похід</div>
+          <div class="quick-hdr-sub">Один дотик — у кошик</div>
+        </div>
+      </div>
+      <button class="quick-close" id="quickClose">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="quick-body" id="quickBody"></div>
+  </div>
+</div>
+<button class="quick-fab" id="quickFab">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+  Готово
+</button>
+
+<!-- TRIPS SHEET -->
+<div class="overlay" id="tripsModal">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sh-hdr">
+      <div class="sh-ttl">Мої списки</div>
+      <button class="sh-x" id="tripsX">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="t-list" id="tList"></div>
+    <div class="sh-foot" style="margin-top:14px">
+      <button class="btn-pri" id="btnNewTrip">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Новий список
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SHEET -->
+<div class="overlay" id="addModal">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sh-hdr">
+      <div class="sh-ttl">Додати продукт</div>
+      <button class="sh-x" id="addX">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sh-body">
+      <div class="f-row">
+        <button class="emo-btn" id="emoBtn" aria-label="Іконка">🛒</button>
+        <input class="f-in" id="fName" placeholder="Назва продукту" maxlength="40"/>
+      </div>
+      <input class="f-in sm" id="fQty"  placeholder="Кількість — напр. 2 шт, 500 г" maxlength="22"/>
+      <input class="f-in sm" id="fNote" placeholder="Нотатка (необов'язково)"        maxlength="60"/>
+      <div>
+        <div class="cat-lbl">Категорія</div>
+        <div class="cat-row" id="catRow"></div>
+      </div>
+    </div>
+    <div class="sh-foot">
+      <button class="btn-pri" id="btnOk">Додати до списку</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE EDIT SHEET -->
+<div class="overlay" id="tmplModal">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sh-hdr">
+      <div class="sh-ttl">Редагувати шаблон</div>
+      <button class="sh-x" id="tmplX">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sh-body">
+      <div class="tmpl-edit-list" id="tmplEditList"></div>
+    </div>
+    <div class="sh-foot">
+      <button class="btn-pri btn-blue" id="btnTmplSave">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Зберегти зміни
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div><!-- #app -->
+
+<script>
+'use strict';
+
+/* ════════════════════════════════
+   CATALOG DATA
+════════════════════════════════ */
+const P=[
+  {id:'a1',e:'🍎',n:'Яблука',c:'fruits'},{id:'a2',e:'🍌',n:'Банани',c:'fruits'},
+  {id:'a3',e:'🍊',n:'Апельсини',c:'fruits'},{id:'a4',e:'🍋',n:'Лимон',c:'fruits'},
+  {id:'a5',e:'🍇',n:'Виноград',c:'fruits'},{id:'a6',e:'🍓',n:'Полуниця',c:'fruits'},
+  {id:'a7',e:'🍑',n:'Персик',c:'fruits'},{id:'a8',e:'🥭',n:'Манго',c:'fruits'},
+  {id:'a9',e:'🍍',n:'Ананас',c:'fruits'},{id:'a0',e:'🫐',n:'Чорниця',c:'fruits'},
+  {id:'v1',e:'🥦',n:'Броколі',c:'vegetables'},{id:'v2',e:'🥕',n:'Морква',c:'vegetables'},
+  {id:'v3',e:'🍅',n:'Томати',c:'vegetables'},{id:'v4',e:'🧅',n:'Цибуля',c:'vegetables'},
+  {id:'v5',e:'🧄',n:'Часник',c:'vegetables'},{id:'v6',e:'🥒',n:'Огірки',c:'vegetables'},
+  {id:'v7',e:'🥬',n:'Салат',c:'vegetables'},{id:'v8',e:'🌽',n:'Кукурудза',c:'vegetables'},
+  {id:'v9',e:'🫑',n:'Перець',c:'vegetables'},{id:'v0',e:'🥔',n:'Картопля',c:'vegetables'},
+  {id:'va',e:'🍆',n:'Баклажан',c:'vegetables'},{id:'vb',e:'🥑',n:'Авокадо',c:'vegetables'},
+  {id:'d1',e:'🥛',n:'Молоко',c:'dairy'},{id:'d2',e:'🧀',n:'Сир',c:'dairy'},
+  {id:'d3',e:'🫙',n:'Йогурт',c:'dairy'},{id:'d4',e:'🧈',n:'Масло',c:'dairy'},
+  {id:'d5',e:'🥚',n:'Яйця',c:'dairy'},{id:'d6',e:'🍦',n:'Морозиво',c:'dairy'},
+  {id:'m1',e:'🥩',n:'Яловичина',c:'meat'},{id:'m2',e:'🍗',n:'Курятина',c:'meat'},
+  {id:'m3',e:'🥓',n:'Бекон',c:'meat'},{id:'m4',e:'🍖',n:'Свинина',c:'meat'},
+  {id:'m5',e:'🐟',n:'Риба',c:'meat'},{id:'m6',e:'🍤',n:'Креветки',c:'meat'},
+  {id:'b1',e:'🍞',n:'Хліб',c:'bakery'},{id:'b2',e:'🥖',n:'Багет',c:'bakery'},
+  {id:'b3',e:'🥐',n:'Круасан',c:'bakery'},{id:'b4',e:'🧁',n:'Кекс',c:'bakery'},
+  {id:'r1',e:'🧃',n:'Сік',c:'drinks'},{id:'r2',e:'☕',n:'Кава',c:'drinks'},
+  {id:'r3',e:'🍵',n:'Чай',c:'drinks'},{id:'r4',e:'💧',n:'Вода',c:'drinks'},
+  {id:'r5',e:'🥤',n:'Газована',c:'drinks'},
+  {id:'g1',e:'🌾',n:'Гречка',c:'grains'},{id:'g2',e:'🍚',n:'Рис',c:'grains'},
+  {id:'g3',e:'🍝',n:'Макарони',c:'grains'},{id:'g4',e:'🌰',n:'Вівсянка',c:'grains'},
+  {id:'g5',e:'🫘',n:'Квасоля',c:'grains'},
+  {id:'s1',e:'🍫',n:'Шоколад',c:'sweets'},{id:'s2',e:'🍬',n:'Цукерки',c:'sweets'},
+  {id:'s3',e:'🍪',n:'Печиво',c:'sweets'},{id:'s4',e:'🍯',n:'Мед',c:'sweets'},
+  {id:'f1',e:'🥟',n:'Вареники',c:'frozen'},{id:'f2',e:'🍕',n:'Піца',c:'frozen'},
+  {id:'f3',e:'🫔',n:'Пельмені',c:'frozen'},
+  {id:'h1',e:'🧴',n:'Шампунь',c:'home'},{id:'h2',e:'🧻',n:'Туалетний папір',c:'home'},
+  {id:'h3',e:'🧼',n:'Мило',c:'home'},{id:'h4',e:'🪥',n:'Зубна щітка',c:'home'},
+  {id:'h5',e:'🫧',n:'Засіб для посуду',c:'home'},
+];
+
+const CM={all:'Все',fruits:'🍎 Фрукти',vegetables:'🥦 Овочі',dairy:'🥛 Молочне',
+  meat:"🥩 М'ясо",bakery:'🍞 Хліб',drinks:'🧃 Напої',grains:'🌾 Крупи',
+  sweets:'🍫 Солодке',frozen:'❄️ Заморожене',home:'🧴 Побут'};
+
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+let S = {
+  trips:[
+    {id:'t1',name:'Мій список',e:'🛒',items:[]},
+    {id:'t2',name:'Вихідні',   e:'🌿',items:[]},
+    {id:'t3',name:'На роботу', e:'💼',items:[]},
+  ],
+  cur:'t1',
+  cat:'all',
+  q:'',
+  doneOpen:true,
+  nid:1,
+  // Feature 1: purchase history  { pid: {count, lastTs} }
+  history:{},
+  // Feature 2: weekly template   [ {pid,e,n,qty,note} ]
+  template:[],
+  // UI state
+  quickOpen:false,
+};
+
+function load(){
+  try{const d=localStorage.getItem('k5');if(d)Object.assign(S,JSON.parse(d));}catch(e){}
+}
+function save(){
+  try{localStorage.setItem('k5',JSON.stringify(S));}catch(e){}
+}
+
+const trip  = ()=> S.trips.find(t=>t.id===S.cur)||S.trips[0];
+const need  = ()=> trip().items.filter(i=>!i.done);
+const done  = ()=> trip().items.filter(i=> i.done);
+
+/* ════════════════════════════════
+   FEATURE 1 — SMART SCORING
+   score = freq * 2 + daysSinceLast
+   capped at top 6, exclude already in list
+════════════════════════════════ */
+function recordPurchase(pid){
+  const now = Date.now();
+  if(!S.history[pid]) S.history[pid]={count:0,lastTs:now};
+  S.history[pid].count++;
+  S.history[pid].lastTs = now;
+}
+
+function getSmartSuggestions(limit=6){
+  const now   = Date.now();
+  const inList= new Set(trip().items.map(i=>i.pid).filter(Boolean));
+  const scores= [];
+
+  for(const [pid, h] of Object.entries(S.history)){
+    const daysSince = (now - h.lastTs) / (1000*60*60*24);
+    const score     = h.count * 2 + Math.min(daysSince, 30);
+    const product   = P.find(p=>p.id===pid);
+    if(product) scores.push({pid, product, score, count:h.count, daysSince:Math.floor(daysSince), inList:inList.has(pid)});
+  }
+
+  // Sort by score desc, bring not-in-list first
+  scores.sort((a,b)=>{
+    if(a.inList!==b.inList) return a.inList?1:-1;
+    return b.score-a.score;
+  });
+
+  return scores.slice(0,limit);
+}
+
+function rSmart(){
+  const list = document.getElementById('smartList');
+  const sub  = document.getElementById('smartSubtitle');
+  const sugg = getSmartSuggestions(6);
+
+  if(!sugg.length){
+    list.innerHTML='<div class="smart-empty">Поки що немає даних.<br>Почніть купувати! 🛒</div>';
+    sub.textContent='На основі ваших покупок';
+    return;
+  }
+
+  const total = Object.keys(S.history).length;
+  sub.textContent=`${total} продукт${plural(total)} в історії`;
+
+  const inList = new Set(trip().items.map(i=>i.pid).filter(Boolean));
+
+  list.innerHTML = sugg.map((s,i)=>{
+    const added   = inList.has(s.pid);
+    const daysTxt = s.daysSince===0 ? 'сьогодні' : s.daysSince===1 ? 'вчора' : `${s.daysSince} дн. тому`;
+    const scoreLbl= `×${s.count}`;
+    return `
+    <div class="smart-item${added?' added':''}" data-pid="${s.pid}" style="animation-delay:${i*40}ms">
+      <div class="si-emoji">${s.product.e}</div>
+      <div class="si-body">
+        <div class="si-name">${esc(s.product.n)}</div>
+        <div class="si-meta">${daysTxt} • ${s.count}× куплено</div>
+      </div>
+      <span class="si-score">${scoreLbl}</span>
+      <button class="si-add-btn" aria-label="${added?'Видалити':'Додати'}">
+        ${added
+          ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`
+          : `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+        }
+      </button>
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('.smart-item').forEach(el=>{
+    el.addEventListener('click', e=>{
+      spawnRip(e, el, 'rip-purple');
+      toggle(el.dataset.pid);
+    });
+  });
+}
+
+/* ════════════════════════════════
+   FEATURE 2 — WEEKLY TEMPLATE
+════════════════════════════════ */
+function saveTemplate(){
+  const items = trip().items;
+  if(!items.length){ toast('⚠️ Список порожній'); return; }
+  S.template = items.map(i=>({pid:i.pid, e:i.e, n:i.n, qty:i.qty, note:i.note}));
+  save();
+  rTemplate();
+  toast(`📋 Шаблон збережено (${S.template.length} товарів)`);
+}
+
+function loadTemplate(){
+  if(!S.template.length){ toast('⚠️ Шаблон порожній'); return; }
+  const t = trip();
+  const existPids = new Set(t.items.map(i=>i.pid).filter(Boolean));
+  let added=0;
+  S.template.forEach(ti=>{
+    if(ti.pid && existPids.has(ti.pid)) return;
+    t.items.unshift({id:S.nid++, pid:ti.pid, e:ti.e, n:ti.n, qty:ti.qty||'', note:ti.note||'', done:false});
+    added++;
+  });
+  save(); render();
+  toast(`✅ Додано ${added} товар${plural(added)} з шаблону`);
+}
+
+function rTemplate(){
+  const body = document.getElementById('tmplBody');
+  const sub  = document.getElementById('tmplSub');
+
+  if(!S.template.length){
+    body.innerHTML=`<div class="tmpl-empty"><span class="tmpl-empty-ico">📝</span><div class="tmpl-empty-txt">Натисніть «Зберегти» щоб зберегти<br>поточний список як тижневий шаблон</div></div>`;
+    sub.textContent='Збережіть шаблон покупок';
+    return;
+  }
+
+  sub.textContent=`${S.template.length} товар${plural(S.template.length)}`;
+
+  body.innerHTML=`
+    <div class="tmpl-items-scroll">
+      ${S.template.map(ti=>`
+        <div class="tmpl-chip">
+          <span class="tmpl-chip-ico">${ti.e}</span>
+          ${esc(ti.n)}
+        </div>`).join('')}
+    </div>
+    <div class="tmpl-stats">
+      <span class="tmpl-stat-txt">Останнє оновлення: зараз</span>
+      <button class="tmpl-edit-btn" id="btnTmplEdit">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Редагувати
+      </button>
+    </div>`;
+
+  document.getElementById('btnTmplEdit')?.addEventListener('click', openTmplEdit);
+}
+
+function openTmplEdit(){
+  rTmplEditList();
+  openM('tmplModal');
+}
+
+let tmplEditDraft = [];
+function rTmplEditList(){
+  tmplEditDraft = S.template.map(t=>({...t}));
+  const container = document.getElementById('tmplEditList');
+  renderTmplDraft(container);
+}
+
+function renderTmplDraft(container){
+  container.innerHTML = tmplEditDraft.map((ti,i)=>`
+    <div class="te-item" data-idx="${i}">
+      <div class="te-ico">${ti.e}</div>
+      <div class="te-name">${esc(ti.n)}</div>
+      <button class="te-del" data-idx="${i}" aria-label="Видалити">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`).join('');
+
+  container.querySelectorAll('.te-del').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const idx = +btn.dataset.idx;
+      tmplEditDraft.splice(idx,1);
+      renderTmplDraft(container);
+    });
+  });
+}
+
+function saveTmplEdit(){
+  S.template = tmplEditDraft;
+  save(); rTemplate(); closeM('tmplModal');
+  toast('✅ Шаблон оновлено');
+}
+
+/* ════════════════════════════════
+   FEATURE 3 — QUICK SHOPPING MODE
+════════════════════════════════ */
+function openQuickMode(){
+  S.quickOpen=true;
+  rQuickGrid();
+  document.getElementById('quickWrap').classList.add('open');
+  document.getElementById('btnQuick').classList.add('mode-on');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>updateQuickFab(), 50);
+}
+
+function closeQuickMode(){
+  S.quickOpen=false;
+  document.getElementById('quickWrap').classList.remove('open');
+  document.getElementById('btnQuick').classList.remove('mode-on');
+  document.getElementById('quickFab').classList.remove('show');
+  document.body.style.overflow='';
+  render(); // refresh main list
+}
+
+function rQuickGrid(){
+  const body  = document.getElementById('quickBody');
+  const inList= new Set(trip().items.map(i=>i.pid).filter(Boolean));
+
+  // Frequently bought — sorted by count desc
+  const frequent = Object.entries(S.history)
+    .map(([pid,h])=>({pid,count:h.count,product:P.find(p=>p.id===pid)}))
+    .filter(x=>x.product)
+    .sort((a,b)=>b.count-a.count)
+    .slice(0,12);
+
+  // All products fallback if no history
+  const quickItems = frequent.length >= 4 ? frequent : P.slice(0,12).map(p=>({pid:p.id,count:0,product:p}));
+
+  // Group: in-list vs not
+  const notInList  = quickItems.filter(x=>!inList.has(x.pid));
+  const alreadyIn  = quickItems.filter(x=> inList.has(x.pid));
+
+  let html='';
+
+  if(notInList.length){
+    html += `<div class="quick-section-ttl">Часто купую</div>`;
+    html += `<div class="quick-grid">`;
+    html += notInList.map((x,i)=>`
+      <button class="q-card" data-pid="${x.pid}" style="animation-delay:${i*30}ms">
+        <div class="q-ico">${x.product.e}</div>
+        <div class="q-name">${esc(x.product.n)}</div>
+        ${x.count>0?`<span class="q-freq">×${x.count}</span>`:''}
+      </button>`).join('');
+    html += `</div>`;
+  }
+
+  if(alreadyIn.length){
+    html += `<div class="quick-section-ttl">Вже у списку</div>`;
+    html += `<div class="quick-grid">`;
+    html += alreadyIn.map((x,i)=>`
+      <button class="q-card added" data-pid="${x.pid}" style="animation-delay:${(notInList.length+i)*30}ms">
+        <div class="q-ico">${x.product.e}</div>
+        <div class="q-name">${esc(x.product.n)}</div>
+        ${x.count>0?`<span class="q-freq">×${x.count}</span>`:''}
+      </button>`).join('');
+    html += `</div>`;
+  }
+
+  body.innerHTML = html || `<div class="empty" style="padding-top:60px"><div class="empty-ico">⚡</div><div class="empty-txt">Почніть купувати, щоб тут<br>з'явились ваші товари</div></div>`;
+
+  body.querySelectorAll('.q-card').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      spawnRip(e, btn, 'rip-blue');
+      const pid = btn.dataset.pid;
+      toggle(pid, true); // silent toggle in quick mode
+      // update button state immediately
+      const inL = new Set(trip().items.map(i=>i.pid).filter(Boolean));
+      btn.classList.toggle('added', inL.has(pid));
+      updateQuickFab();
+    });
+  });
+}
+
+function updateQuickFab(){
+  const n = need().length;
+  const fab = document.getElementById('quickFab');
+  fab.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+    ${n>0 ? `Готово · ${n} товар${plural(n)}` : 'Готово'}`;
+  fab.classList.toggle('show', true);
+}
+
+/* ════════════════════════════════
+   CORE RENDER
+════════════════════════════════ */
+function render(){
+  rGrid();
+  rNeed();
+  rDone();
+  rCounts();
+  rSmart();
+  rTemplate();
+  document.getElementById('tripCtx').textContent = trip().name;
+  save();
+}
+
+function rGrid(){
+  const q=S.q.toLowerCase().trim(), c=S.cat;
+  let pr=P;
+  if(c!=='all') pr=pr.filter(p=>p.c===c);
+  if(q)         pr=pr.filter(p=>p.n.toLowerCase().includes(q));
+  const inL=new Set(trip().items.map(i=>i.pid));
+  const g=document.getElementById('pGrid');
+  if(!pr.length){
+    g.innerHTML=`<div class="empty" style="grid-column:1/-1;padding:28px 0"><div class="empty-ico">🔍</div><div class="empty-txt">Нічого не знайдено</div></div>`;
+    document.getElementById('catCnt').textContent='0'; return;
+  }
+  g.innerHTML=pr.map((p,i)=>`
+    <button class="p-card${inL.has(p.id)?' added':''}" data-pid="${p.id}" style="animation-delay:${Math.min(i,18)*22}ms" aria-label="${p.n}">
+      <div class="p-ico">${p.e}</div>
+      <div class="p-name">${p.n}</div>
+    </button>`).join('');
+  g.querySelectorAll('.p-card').forEach(btn=>{
+    btn.addEventListener('click',e=>{ spawnRip(e,btn); toggle(btn.dataset.pid); });
+  });
+  document.getElementById('catCnt').textContent=pr.length;
+}
+
+function rNeed(){
+  const items=need(), list=document.getElementById('needList'), empty=document.getElementById('needEmpty');
+  empty.style.display=items.length?'none':'flex';
+  list.querySelectorAll('.l-item').forEach(el=>{
+    if(!items.find(i=>i.id==el.dataset.iid)){ el.classList.add('exit'); setTimeout(()=>el.remove(),230); }
+  });
+  items.forEach(item=>{
+    if(!list.querySelector(`[data-iid="${item.id}"]`)) list.insertBefore(mkItem(item,false),empty);
+  });
+}
+
+function rDone(){
+  const items=done(), list=document.getElementById('doneItems'), empty=document.getElementById('doneEmpty');
+  empty.style.display=items.length?'none':'flex';
+  list.querySelectorAll('.l-item').forEach(el=>{
+    if(!items.find(i=>i.id==el.dataset.iid)){ el.classList.add('exit'); setTimeout(()=>el.remove(),230); }
+  });
+  items.forEach(item=>{
+    if(!list.querySelector(`[data-iid="${item.id}"]`)) list.insertBefore(mkItem(item,true),empty);
+  });
+}
+
+function mkItem(item,isDone){
+  const el=document.createElement('div');
+  el.className='l-item'+(isDone?' done':'');
+  el.dataset.iid=item.id;
+  el.innerHTML=`
+    <div class="chk" role="checkbox" aria-checked="${isDone}">
+      <div class="chk-ring${isDone?' ticked':''}">
+        <svg class="chk-mark" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+    </div>
+    <div class="l-ico">${item.e}</div>
+    <div class="l-body">
+      <div class="l-name">${esc(item.n)}</div>
+      <div class="l-meta">
+        ${item.qty ?`<span class="l-qty">${esc(item.qty)}</span>`:''}
+        ${item.note?`<span class="l-note">${esc(item.note)}</span>`:''}
+      </div>
+    </div>
+    <button class="l-del" aria-label="Видалити">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>`;
+  el.querySelector('.chk').addEventListener('click', ()=>markDone(item.id));
+  el.querySelector('.l-del').addEventListener('click', ev=>{ ev.stopPropagation(); removeItem(item.id); });
+  return el;
+}
+
+function rCounts(){
+  document.getElementById('needCnt').textContent=need().length;
+  document.getElementById('doneCnt').textContent=done().length;
+}
+
+function rTrips(){
+  document.getElementById('tList').innerHTML=S.trips.map(t=>{
+    const n=t.items.filter(i=>!i.done).length;
+    return`<div class="t-item${t.id===S.cur?' cur':''}" data-tid="${t.id}">
+      <div class="t-left"><div class="t-emo">${t.e}</div>
+      <div><div class="t-name">${esc(t.name)}</div><div class="t-meta">${n} товар${plural(n)}</div></div></div>
+      <svg class="t-chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.t-item').forEach(el=>el.addEventListener('click',()=>{ S.cur=el.dataset.tid; closeM('tripsModal'); render(); }));
+}
+
+const addSt={e:'🛒',cat:'fruits'};
+function rAddCats(){
+  const cats=Object.entries(CM).filter(([k])=>k!=='all');
+  document.getElementById('catRow').innerHTML=cats.map(([k,v])=>`<button class="c-chip${k===addSt.cat?' on':''}" data-k="${k}">${v}</button>`).join('');
+  document.querySelectorAll('.c-chip').forEach(b=>b.addEventListener('click',()=>{ addSt.cat=b.dataset.k; rAddCats(); }));
+}
+
+/* ════════════════════════════════
+   ACTIONS
+════════════════════════════════ */
+// silent: don't show toast (used in quick mode)
+function toggle(pid, silent=false){
+  const t=trip(), ex=t.items.find(i=>i.pid===pid);
+  if(ex){
+    t.items.splice(t.items.indexOf(ex),1);
+    if(!silent) toast('Видалено зі списку');
+  } else {
+    const pr=P.find(x=>x.id===pid);
+    t.items.unshift({id:S.nid++, pid:pr.id, e:pr.e, n:pr.n, qty:'', note:'', done:false});
+    if(!silent) toast(`${pr.e}  Додано!`);
+  }
+  if(!S.quickOpen) render();
+  else { rSmart(); save(); }
+}
+
+function markDone(id){
+  const t=trip(), item=t.items.find(i=>i.id===id);
+  if(!item) return;
+  item.done=!item.done;
+  if(item.done){
+    // Record purchase in history
+    if(item.pid) recordPurchase(item.pid);
+    t.items.splice(t.items.indexOf(item),1);
+    t.items.push(item);
+    toast('✅  Куплено!');
+  } else {
+    t.items.splice(t.items.indexOf(item),1);
+    t.items.unshift(item);
+  }
+  render();
+}
+
+function removeItem(id){
+  const t=trip(), idx=t.items.findIndex(i=>i.id===id);
+  if(idx===-1) return;
+  const el=document.querySelector(`[data-iid="${id}"]`);
+  if(el){ el.classList.add('exit'); setTimeout(()=>{ t.items.splice(idx,1); render(); },220); }
+  else  { t.items.splice(idx,1); render(); }
+}
+
+function clearDone(){
+  const t=trip(), n=t.items.filter(i=>i.done).length;
+  if(!n){ toast('Куплених немає'); return; }
+  t.items=t.items.filter(i=>!i.done);
+  toast(`Видалено ${n} куплен${n===1?'ий':'их'}`);
+  render();
+}
+
+function confirmAdd(){
+  const name=document.getElementById('fName').value.trim();
+  if(!name){const f=document.getElementById('fName');f.classList.add('err');f.focus();setTimeout(()=>f.classList.remove('err'),1200);return;}
+  const qty=document.getElementById('fQty').value.trim(), note=document.getElementById('fNote').value.trim();
+  trip().items.unshift({id:S.nid++, pid:null, e:addSt.e, n:name, qty, note, done:false});
+  toast(`${addSt.e}  Додано!`); closeM('addModal'); render();
+}
+
+function newTrip(){
+  const defs=[{name:'Щотижневий',e:'🌿'},{name:'Святковий',e:'🎉'},{name:'Дієтичний',e:'💪'},{name:'Фермерський',e:'🌻'}];
+  const d=defs[S.trips.length%defs.length];
+  const t={id:'tp'+Date.now(), name:d.name, e:d.e, items:[]};
+  S.trips.push(t); S.cur=t.id; rTrips(); render();
+  toast(`${d.e}  "${d.name}" створено`);
+}
+
+/* ════════════════════════════════
+   MODAL HELPERS
+════════════════════════════════ */
+function openM(id){document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden';}
+function closeM(id){document.getElementById(id).classList.remove('open'); document.body.style.overflow='';}
+
+/* ════════════════════════════════
+   TOAST
+════════════════════════════════ */
+let tT;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(tT); tT=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+/* ════════════════════════════════
+   RIPPLE
+════════════════════════════════ */
+function spawnRip(e, el, cls='rip'){
+  const r=document.createElement('span');
+  r.className=cls==='rip' ? 'rip' : `rip ${cls}`;
+  const rc=el.getBoundingClientRect();
+  r.style.left=(e.clientX-rc.left)+'px';
+  r.style.top=(e.clientY-rc.top)+'px';
+  el.appendChild(r); setTimeout(()=>r.remove(),520);
+}
+
+/* ════════════════════════════════
+   UTILS
+════════════════════════════════ */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function plural(n){if(n%10===1&&n%100!==11)return'';if(n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14))return'и';return'ів';}
+
+const EMOS=['🛒','🍎','🥦','🥛','🥩','🍞','🧃','🌾','🍫','❄️','🧴','🍳','🫙','🥗','🫶'];
+let eI=0;
+
+/* ════════════════════════════════
+   DEMO HISTORY (first launch)
+════════════════════════════════ */
+function seedDemoHistory(){
+  // Seed with realistic purchase history so smart suggestions work on first launch
+  const demo=[
+    {pid:'d5',count:8,daysAgo:2},  // Яйця
+    {pid:'d1',count:7,daysAgo:3},  // Молоко
+    {pid:'b1',count:7,daysAgo:2},  // Хліб
+    {pid:'v2',count:6,daysAgo:4},  // Морква
+    {pid:'a1',count:6,daysAgo:5},  // Яблука
+    {pid:'r4',count:5,daysAgo:1},  // Вода
+    {pid:'g1',count:5,daysAgo:7},  // Гречка
+    {pid:'v3',count:5,daysAgo:3},  // Томати
+    {pid:'d4',count:4,daysAgo:6},  // Масло
+    {pid:'m2',count:4,daysAgo:5},  // Курятина
+  ];
+  const now=Date.now();
+  demo.forEach(d=>{
+    S.history[d.pid]={count:d.count, lastTs:now - d.daysAgo*86400000};
+  });
+}
+
+/* ════════════════════════════════
+   INIT
+════════════════════════════════ */
+function init(){
+  load();
+
+  // Seed demo history only on very first launch
+  if(!Object.keys(S.history).length) seedDemoHistory();
+
+  // Header shadow on scroll
+  window.addEventListener('scroll',()=>{
+    document.getElementById('hdr').classList.toggle('scrolled',window.scrollY>6);
+  },{passive:true});
+
+  // Search
+  let sT;
+  document.getElementById('sInput').addEventListener('input',e=>{
+    const v=e.target.value;
+    document.getElementById('sClr').classList.toggle('vis',v.length>0);
+    clearTimeout(sT); sT=setTimeout(()=>{ S.q=v; rGrid(); },115);
+  });
+  document.getElementById('sClr').addEventListener('click',()=>{
+    document.getElementById('sInput').value=''; S.q='';
+    document.getElementById('sClr').classList.remove('vis');
+    document.getElementById('sInput').focus(); rGrid();
+  });
+
+  // Chips
+  document.getElementById('chips').addEventListener('click',e=>{
+    const c=e.target.closest('.chip'); if(!c) return;
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); S.cat=c.dataset.c; rGrid();
+  });
+
+  // Done collapse
+  document.getElementById('doneHdr').addEventListener('click',()=>{
+    S.doneOpen=!S.doneOpen;
+    document.getElementById('doneList').classList.toggle('shut',!S.doneOpen);
+    document.getElementById('chev').classList.toggle('closed',!S.doneOpen);
+    save();
+  });
+  if(!S.doneOpen){ document.getElementById('doneList').classList.add('shut'); document.getElementById('chev').classList.add('closed'); }
+
+  // FAB add
+  document.getElementById('fab').addEventListener('click',()=>{
+    addSt.e='🛒'; addSt.cat='fruits'; eI=0;
+    ['fName','fQty','fNote'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('emoBtn').textContent='🛒';
+    rAddCats(); openM('addModal');
+    setTimeout(()=>document.getElementById('fName').focus(),440);
+  });
+
+  // Trips modal
+  document.getElementById('btnLists').addEventListener('click',()=>{ rTrips(); openM('tripsModal'); });
+  document.getElementById('tripsX').addEventListener('click',()=>closeM('tripsModal'));
+  document.getElementById('tripsModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeM('tripsModal'); });
+  document.getElementById('btnNewTrip').addEventListener('click',newTrip);
+
+  // Clear done
+  document.getElementById('btnClear').addEventListener('click',clearDone);
+
+  // Add modal
+  document.getElementById('addX').addEventListener('click',()=>closeM('addModal'));
+  document.getElementById('addModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeM('addModal'); });
+  document.getElementById('btnOk').addEventListener('click',confirmAdd);
+  document.getElementById('fName').addEventListener('keydown',e=>{ if(e.key==='Enter') confirmAdd(); });
+  document.getElementById('emoBtn').addEventListener('click',()=>{
+    eI=(eI+1)%EMOS.length; addSt.e=EMOS[eI]; document.getElementById('emoBtn').textContent=addSt.e;
+  });
+
+  // Feature 1: Smart refresh
+  document.getElementById('smartRefresh').addEventListener('click',()=>{ rSmart(); toast('🧠 Оновлено'); });
+
+  // Feature 2: Template
+  document.getElementById('btnSaveTmpl').addEventListener('click', saveTemplate);
+  document.getElementById('btnLoadTmpl').addEventListener('click', loadTemplate);
+  document.getElementById('tmplX').addEventListener('click',()=>closeM('tmplModal'));
+  document.getElementById('tmplModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeM('tmplModal'); });
+  document.getElementById('btnTmplSave').addEventListener('click', saveTmplEdit);
+
+  // Feature 3: Quick mode
+  document.getElementById('btnQuick').addEventListener('click', openQuickMode);
+  document.getElementById('quickClose').addEventListener('click', closeQuickMode);
+  document.getElementById('quickFab').addEventListener('click', closeQuickMode);
+
+  render();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
